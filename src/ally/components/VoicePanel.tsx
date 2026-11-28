@@ -4,6 +4,7 @@ import { Mic, MicOff, AudioLines, ArrowUpRight, CircleStop, LoaderCircle } from 
 import { api } from "../lib/api";
 
 interface Props {
+  patientLabel: string;
   enabled: boolean;
   onRefresh: () => void;
 }
@@ -16,7 +17,7 @@ export default function VoicePanel(props: Props) {
   );
 }
 
-function VoiceControls({ enabled, onRefresh }: Props) {
+function VoiceControls({ enabled, onRefresh, patientLabel }: Props) {
   const [messages, setMessages] = useState<{ role: string; text: string }[]>([]);
   const [error, setError] = useState("");
   const [starting, setStarting] = useState(false);
@@ -149,7 +150,7 @@ function VoiceControls({ enabled, onRefresh }: Props) {
       )}
       <div className="voice-example">
         <span>TRY SAYING</span>
-        <p>“Ask Ben to accompany Mum on Monday, from nine to eleven.”</p>
+        <p>“Ask Ben to accompany {patientLabel} on Monday, from nine to eleven.”</p>
       </div>
     </section>
   );

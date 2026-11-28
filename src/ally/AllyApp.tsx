@@ -30,6 +30,7 @@ import { bootstrapSession, getSession, clearSession } from "./lib/demo-session";
 import VoicePanel from "./components/VoicePanel";
 import { ALLY_API_BASE_URL } from "@/config";
 import type { HandoverSearch } from "@/lib/family-plan";
+import { singaporeTime as displayTime } from "@/lib/appointment-display";
 
 const configured = Boolean(ALLY_API_BASE_URL);
 const EMPTY: AllyState = {
@@ -56,13 +57,6 @@ function appointmentDate(value: string) {
     month: "long",
     timeZone: "Asia/Singapore",
   });
-}
-function displayTime(time: string) {
-  const match =
-    time.match(/(?:T)?(\d{2}):(\d{2})(?::\d{2})?(?:\+08:00|Z)?$/) || time.match(/T(\d{2}):(\d{2})/);
-  if (!match) return time;
-  const h = Number(match[1]);
-  return `${h % 12 || 12}:${match[2]}${h < 12 ? "am" : "pm"}`;
 }
 function labelStatus(status: string) {
   return status.replaceAll("_", " ").replace(/^./, (char) => char.toUpperCase());
@@ -574,6 +568,9 @@ export default function AllyApp({ patient, date, time, location }: HandoverSearc
             </section>
 
             <VoicePanel
+              patientLabel={
+                appointment?.patientLabel || appointmentForm.patientLabel || defaultPatientLabel
+              }
               enabled={!preview && sessionReady && confirmed}
               onRefresh={() => void refresh()}
             />

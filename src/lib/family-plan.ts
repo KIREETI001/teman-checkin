@@ -1,4 +1,5 @@
 import type { AllyState } from "@/ally/contracts";
+import { singaporeAppointmentDate, singaporeTime } from "./appointment-display";
 
 export interface HandoverSearch {
   patient?: string;
@@ -28,7 +29,7 @@ export function familyPlanSummary(state: AllyState | null): string {
   const name = request.recipient.label;
   if (request.requestStatus === "accepted") {
     const appointment = state?.appointment;
-    return `✅ ${name} accepted${appointment ? ` — ${appointment.date}, ${appointment.time}, ${appointment.location}` : ""}`;
+    return `✅ ${name} accepted${appointment ? ` — ${singaporeAppointmentDate(appointment.date)}, ${singaporeTime(appointment.time)} · ${appointment.location}` : ""}`;
   }
   if (request.requestStatus === "declined") return `${name} declined`;
   if (request.requestStatus === "expired") return "Request expired";

@@ -43,3 +43,4 @@ use the editor.
 - Handover search defaults initialize only the appointment form; an existing ALLY appointment remains authoritative to avoid replacing confirmed plans.
 - Dashboard family status polls the existing ALLY session API every four seconds; no session or fetch failure shows no plan without creating or changing a session.
 - The ALLY proxy uses a fixed upstream, passes only Content-Type and X-Demo-Session, and preserves raw upload bytes with a 30-second timeout; ALLY remains responsible for verifying demo credentials.
+- Appointment display helpers format ISO support windows in Asia/Singapore and share local date/time formatting across family-plan views; presentation never alters stored timestamps.

@@ -52,7 +52,7 @@ describe("Family plan return summary", () => {
     if (!state.request) throw new Error("Missing fixture request");
     expect(
       familyPlanSummary({ ...state, request: { ...state.request, requestStatus: "accepted" } }),
-    ).toBe("✅ Ben accepted — 2026-11-30, 09:30, Demo Clinic");
+    ).toBe("✅ Ben accepted — Mon 30 Nov, 9:30am · Demo Clinic");
     expect(calendarSummary(state)).toBe("Calendar: pending");
   });
   it("shows Ben declined", () => {
