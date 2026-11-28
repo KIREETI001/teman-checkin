@@ -4,10 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Phone, PhoneOff } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { ELDER, ELEVENLABS_AGENT_ID } from "@/config";
+import { DEFAULT_LANG, ELEVENLABS_AGENT_ID, LANGS, isLangCode, type LangCode } from "@/config";
 
 export const Route = createFileRoute("/call")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>): { lang: LangCode } => ({
+    lang: isLangCode(search["lang"]) ? search["lang"] : DEFAULT_LANG,
+  }),
   head: () => ({ meta: [{ title: "Teman is calling…" }, { name: "description", content: "Answer your daily Teman check-in call." }] }),
   component: CallRoute,
 });
@@ -29,6 +32,8 @@ function CallRoute() {
 }
 
 function CallPage() {
+  const { lang } = Route.useSearch();
+  const elder = LANGS[lang];
   const [phase, setPhase] = useState<"ringing" | "connecting" | "incall" | "ended">("ringing");
   const [elapsed, setElapsed] = useState(0);
   const startedAt = useRef<number | null>(null);
@@ -75,14 +80,15 @@ function CallPage() {
       await conversation.startSession({
         agentId: ELEVENLABS_AGENT_ID,
         connectionType: "webrtc",
-        dynamicVariables: { elder_name: ELDER.name, medication: ELDER.medication },
+        dynamicVariables: { elder_name: elder.elder_name, medication: elder.medication },
+        overrides: { agent: { language: lang } },
       });
     } catch (e) {
       console.error(e);
       toast.error("Couldn't connect to Teman. Please try again.");
       setPhase("ringing");
     }
-  }, [conversation]);
+  }, [conversation, elder, lang]);
 
   const end = useCallback(async () => {
     await conversation.endSession();
@@ -95,6 +101,7 @@ function CallPage() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-between bg-call-bg px-6 py-14 text-primary-foreground">
       <div className="text-center">
+        <span className="mb-4 inline-block rounded-full bg-primary/40 px-4 py-1 text-base font-semibold">{elder.native}</span>
         <p className="text-lg opacity-80">
           {phase === "ringing" && "Incoming call"}
           {phase === "connecting" && "Connecting…"}
@@ -103,6 +110,7 @@ function CallPage() {
         </p>
         <h1 className="mt-2 text-5xl font-extrabold">Teman</h1>
         <p className="mt-2 text-xl opacity-80">Daily check-in call</p>
+        <p className="mt-1 text-lg opacity-70">Calling {elder.elder_name}</p>
       </div>
 
       <div className="relative flex h-64 w-64 items-center justify-center">

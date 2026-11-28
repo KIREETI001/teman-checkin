@@ -4,7 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { ELDER } from "@/config";
+import { LANGS, LANG_CODES } from "@/config";
 import { hasDizzinessPattern } from "@/lib/checkin";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Teman — Caregiver view" },
-      { name: "description", content: "Daily voice check-ins in your parent's language." },
+      { name: "description", content: "Daily voice check-ins in English, 华语, Melayu & தமிழ்" },
     ],
   }),
   component: Dashboard,
@@ -70,6 +70,7 @@ function Dashboard() {
   }, []);
 
   const latest = rows[0];
+  const elder = Object.values(LANGS).find((l) => l.elder_name === latest?.elder_name) ?? LANGS.en;
   const urgent = latest?.urgency === "high";
   const dizzy = hasDizzinessPattern(rows);
   // Editor previews sit behind sign-in; outside callers need the public dev host.
@@ -80,7 +81,7 @@ function Dashboard() {
     <div className="min-h-screen bg-background">
       {urgent && (
         <div className="bg-destructive px-10 py-5 text-destructive-foreground">
-          <p className="text-3xl font-extrabold">🚨 Urgent: {latest.elder_name ?? ELDER.name} needs attention</p>
+          <p className="text-3xl font-extrabold">🚨 Urgent: {latest.elder_name ?? elder.elder_name} needs attention</p>
           {latest.summary_en && <p className="mt-1 text-xl">{latest.summary_en}</p>}
         </div>
       )}
@@ -88,7 +89,7 @@ function Dashboard() {
         <header className="mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6">
           <div className="min-w-0">
             <h1 className="text-5xl font-extrabold text-primary">Teman <span className="text-foreground">— Caregiver view</span></h1>
-            <p className="mt-2 text-2xl text-muted-foreground">Daily voice check-ins in your parent's language</p>
+            <p className="mt-2 text-2xl text-muted-foreground">Daily voice check-ins in English, 华语, Melayu & தமிழ்</p>
           </div>
           <CallPill status={status} />
         </header>
@@ -98,11 +99,11 @@ function Dashboard() {
             <div className="flex items-center gap-5">
               <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-secondary text-4xl">👵</div>
               <div>
-                <h2 className="text-3xl font-extrabold">{ELDER.name}, {ELDER.age}</h2>
-                <p className="text-xl text-muted-foreground">Speaks {ELDER.language}</p>
+                <h2 className="text-3xl font-extrabold">{elder.elder_name}, {elder.age}</h2>
+                <p className="text-xl text-muted-foreground">Speaks {elder.label}</p>
               </div>
             </div>
-            <p className="mt-6 rounded-2xl bg-muted px-5 py-4 text-xl">💊 {ELDER.medication[0]?.toUpperCase()}{ELDER.medication.slice(1)}, daily</p>
+            <p className="mt-6 rounded-2xl bg-muted px-5 py-4 text-xl">💊 {elder.medication[0]?.toUpperCase()}{elder.medication.slice(1)}, daily</p>
           </section>
 
           <section
@@ -127,29 +128,38 @@ function Dashboard() {
             )}
           </section>
 
-          <section className="col-span-2 rounded-3xl bg-card p-7 shadow-sm">
-            <h2 className="text-2xl font-bold text-muted-foreground">Last 7 check-ins</h2>
-            {dizzy && (
-              <div className="mt-4 rounded-2xl bg-warning px-5 py-4 text-xl font-semibold text-warning-foreground">
-                ⚠️ Dizziness reported 3 days in a row — consider a GP visit
-              </div>
-            )}
-            <ol className="mt-5 space-y-3">
-              {rows.map((r) => (
-                <li key={r.id} className="grid grid-cols-[auto_8rem_minmax(0,1fr)] items-center gap-4 text-lg">
-                  <span className={`h-4 w-4 rounded-full ${DOT[r.urgency ?? "low"] ?? "bg-muted"}`} />
-                  <span className="text-muted-foreground">{new Date(r.created_at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</span>
-                  <span className="truncate">{r.meds_taken === false ? "❌ " : ""}{r.symptoms && r.symptoms !== "None" ? r.symptoms : `${moodEmoji(r.mood)} feeling ${r.mood ?? "okay"}`}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="flex flex-col items-center justify-center rounded-3xl bg-card p-7 text-center shadow-sm">
-            {origin && <QRCodeSVG value={`${origin}/call`} size={200} fgColor="currentColor" bgColor="transparent" className="text-foreground" />}
-            <p className="mt-4 text-2xl font-bold">Scan to answer as {ELDER.name}</p>
-          </section>
         </div>
+
+        <section className="mt-6 rounded-3xl bg-card p-7 shadow-sm">
+          <h2 className="text-2xl font-bold text-muted-foreground">Try a check-in call</h2>
+          <div className="mt-5 grid grid-cols-4 gap-5">
+            {LANG_CODES.map((code) => (
+              <div key={code} className="flex flex-col items-center rounded-2xl bg-muted p-5 text-center">
+                {origin && <QRCodeSVG value={`${origin}/call?lang=${code}`} size={170} fgColor="currentColor" bgColor="transparent" className="text-foreground" />}
+                <p className="mt-4 text-3xl font-extrabold">{LANGS[code].native}</p>
+                <p className="mt-1 text-lg text-muted-foreground">Answer as {LANGS[code].elder_name}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="mt-6 rounded-3xl bg-card p-7 shadow-sm">
+          <h2 className="text-2xl font-bold text-muted-foreground">Last 7 check-ins</h2>
+          {dizzy && (
+            <div className="mt-4 rounded-2xl bg-warning px-5 py-4 text-xl font-semibold text-warning-foreground">
+              ⚠️ Dizziness reported 3 days in a row — consider a GP visit
+            </div>
+          )}
+          <ol className="mt-5 space-y-3">
+            {rows.map((r) => (
+              <li key={r.id} className="grid grid-cols-[auto_8rem_10rem_minmax(0,1fr)] items-center gap-4 text-lg">
+                <span className={`h-4 w-4 rounded-full ${DOT[r.urgency ?? "low"] ?? "bg-muted"}`} />
+                <span className="text-muted-foreground">{new Date(r.created_at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</span>
+                <span className="truncate font-semibold">{r.elder_name}</span>
+                <span className="truncate">{r.meds_taken === false ? "❌ " : ""}{r.symptoms && r.symptoms !== "None" ? r.symptoms : `${moodEmoji(r.mood)} feeling ${r.mood ?? "okay"}`}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
 
         <Collapsible className="mt-10 rounded-2xl border bg-card px-6 py-4">
           <CollapsibleTrigger className="text-lg font-semibold text-muted-foreground">⚙️ Setup</CollapsibleTrigger>
