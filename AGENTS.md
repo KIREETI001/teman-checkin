@@ -33,5 +33,6 @@ use the editor.
 - Check-in webhook is a TanStack server route at /api/public/log-checkin (not a Supabase edge function): Cloud on TanStack forbids new edge functions.
 - Payload normalisation and the dizziness rule live in src/lib/checkin.ts with tests in src/test/checkin.test.ts: keeps business rules testable.
 - ElevenLabs agent ID lives only in src/config.ts (env VITE_ELEVENLABS_AGENT_ID overrides): single paste point.
+- Languages and their demo elders live in LANGS in src/config.ts; /call picks one via ?lang= and passes overrides.agent.language: one source for all 4 languages.
 - /call uses ssr: false and wraps useConversation in ConversationProvider: the SDK is browser-only and requires the provider.
 - Demo tables (checkins, call_status) have public anon read/write by design: hackathon demo with no sign-in.
