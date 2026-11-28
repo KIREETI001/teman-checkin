@@ -12,3 +12,7 @@
 - [x] Forward ALLY requests and uploads through Teman with a 30-second timeout.
 - [x] Switch the default browser API path, preserving the environment override.
 - [x] Verify health (200) and dummy-token rejection (401) through the dev server; run tests.
+
+# Caregiver questions
+- [x] Add elder-specific, evidence-grounded AI Gateway answers to the dashboard.
+- [x] Test context isolation and answer handling; verify a real question in the app (real Gateway answer with check-in evidence, no-data elder, projector/phone layouts; 48 tests pass).

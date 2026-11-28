@@ -11,7 +11,7 @@ export const Route = createFileRoute("/call")({
   validateSearch: (search: Record<string, unknown>): { lang: LangCode } => ({
     lang: isLangCode(search["lang"]) ? search["lang"] : DEFAULT_LANG,
   }),
-  head: () => ({ meta: [{ title: "Teman is calling…" }, { name: "description", content: "Answer your daily Teman check-in call." }] }),
+  head: () => ({ meta: [{ title: "Teman is calling…" }, { name: "description", content: "Answer your daily Teman check-in call." }, { property: "og:title", content: "Teman is calling…" }, { property: "og:description", content: "Answer your daily Teman check-in call." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: CallRoute,
 });
 

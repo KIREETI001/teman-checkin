@@ -10,6 +10,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Button } from "@/components/ui/button";
 import { TemanHeader } from "@/components/TemanHeader";
 import { FamilyPlanCard } from "@/components/FamilyPlanCard";
+import { CaregiverQuestions } from "@/components/CaregiverQuestions";
 import { DEMO_APPOINTMENT } from "@/lib/family-plan";
 
 export const Route = createFileRoute("/")({
@@ -230,6 +231,8 @@ function Dashboard() {
           </section>
           <FamilyPlanCard />
         </div>
+
+        <CaregiverQuestions key={elder.elder_name} defaultElder={elder.elder_name} />
 
         <section className="qr-section">
           <div>

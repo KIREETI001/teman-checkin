@@ -44,3 +44,4 @@ use the editor.
 - Dashboard family status polls the existing ALLY session API every four seconds; no session or fetch failure shows no plan without creating or changing a session.
 - The ALLY proxy uses a fixed upstream, passes only Content-Type and X-Demo-Session, and preserves raw upload bytes with a 30-second timeout; ALLY remains responsible for verifying demo credentials.
 - Appointment display helpers format ISO support windows in Asia/Singapore and share local date/time formatting across family-plan views; presentation never alters stored timestamps.
+- Caregiver questions use a public server function with a publishable, RLS-scoped read of at most 30 elder-specific check-ins; AI Gateway runs only in a server-only helper and cited IDs are restricted to those rows, keeping demo access and evidence boundaries intact.
