@@ -95,6 +95,15 @@ export default function AllyApp({ patient, date, time, location }: HandoverSearc
   const appointment = state.appointment;
   const request = state.request;
   const confirmed = Boolean(appointment?.confirmedAt);
+  const applyQueryDefaults = useCallback(() => {
+    if (confirmed) return;
+    setAppointmentForm((form) => ({
+      ...form,
+      date: form.date || date || "",
+      time: form.time || time || "",
+      location: form.location || location || "",
+    }));
+  }, [confirmed, date, time, location]);
   const recipient = state.recipients[0];
   const monthLabel = appointment?.date
     ? new Date(`${appointment.date}T12:00:00+08:00`)
@@ -161,14 +170,18 @@ export default function AllyApp({ patient, date, time, location }: HandoverSearc
   useEffect(() => {
     if (appointment && previousAppointment.current !== appointment.id) {
       setAppointmentForm({
-        date: appointment.date || "",
-        time: appointment.time || "",
-        location: appointment.location || "",
+        date: appointment.date || (!confirmed ? date : "") || "",
+        time: appointment.time || (!confirmed ? time : "") || "",
+        location: appointment.location || (!confirmed ? location : "") || "",
         patientLabel: appointment.patientLabel || defaultPatientLabel,
       });
       previousAppointment.current = appointment.id;
     }
-  }, [appointment, defaultPatientLabel]);
+  }, [appointment, defaultPatientLabel, confirmed, date, time, location]);
+
+  useEffect(() => {
+    if (manualEntry || appointment) applyQueryDefaults();
+  }, [manualEntry, appointment?.id, applyQueryDefaults]);
 
   async function action(name: string, work: () => Promise<unknown>) {
     if (busy) return;
@@ -199,9 +212,9 @@ export default function AllyApp({ patient, date, time, location }: HandoverSearc
     await action("extract", async () => {
       const extracted = await api.extractAppointment(file);
       setAppointmentForm({
-        date: extracted.date || "",
-        time: extracted.time || "",
-        location: extracted.location || "",
+        date: extracted.date || (!extracted.confirmedAt ? date : "") || "",
+        time: extracted.time || (!extracted.confirmedAt ? time : "") || "",
+        location: extracted.location || (!extracted.confirmedAt ? location : "") || "",
         patientLabel: extracted.patientLabel || defaultPatientLabel,
       });
       previousAppointment.current = extracted.id;
@@ -434,7 +447,10 @@ export default function AllyApp({ patient, date, time, location }: HandoverSearc
                     </div>
                     <button
                       className="text-button"
-                      onClick={() => uploadInput.current?.click()}
+                      onClick={() => {
+                        applyQueryDefaults();
+                        uploadInput.current?.click();
+                      }}
                       disabled={Boolean(busy) || Boolean(request)}
                     >
                       Replace
