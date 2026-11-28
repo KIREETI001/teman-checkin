@@ -36,9 +36,10 @@ use the editor.
 - Languages and their demo elders live in LANGS in src/config.ts; /call picks one via ?lang= and passes overrides.agent.language: one source for all 4 languages.
 - /call uses ssr: false and wraps useConversation in ConversationProvider: the SDK is browser-only and requires the provider.
 - Demo tables (checkins, call_status) have public anon read/write by design: hackathon demo with no sign-in.
-- ALLY lives under src/ally and calls only ALLY_API_BASE_URL via fetch; its independent backend must not be duplicated in Teman.
+- ALLY lives under src/ally and calls ALLY_API_BASE_URL via fetch, defaulting to /api/public/ally; Teman forwards to the independent ALLY backend without duplicating its data or session logic.
 - /handover is client-rendered with ConversationProvider, preserves ALLY's private hash bootstrap, and passes patient search prefill without replacing an existing appointment's patient.
 - ALLY CSS is imported by /handover, scoped under .ally-root, and uses namespaced keyframes so navigation cannot restyle Teman.
 - Caregiver and handover pages share TemanHeader and scoped demo styles; /call remains independent to preserve the phone-call experience.
 - Handover search defaults initialize only the appointment form; an existing ALLY appointment remains authoritative to avoid replacing confirmed plans.
 - Dashboard family status polls the existing ALLY session API every four seconds; no session or fetch failure shows no plan without creating or changing a session.
+- The ALLY proxy uses a fixed upstream, passes only Content-Type and X-Demo-Session, and preserves raw upload bytes with a 30-second timeout; ALLY remains responsible for verifying demo credentials.

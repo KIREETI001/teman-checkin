@@ -7,3 +7,8 @@
 - [x] Shared workflow header and unified family-plan styling.
 - [x] Evidence card, appointment defaults, dashboard plan status, and focused QR layout.
 - [x] Existing tests and projector/phone checks (real evidence read; ALLY request/acceptance return flow checked against a simulated external service, not live providers).
+
+# Same-origin ALLY API
+- [x] Forward ALLY requests and uploads through Teman with a 30-second timeout.
+- [x] Switch the default browser API path, preserving the environment override.
+- [x] Verify health (200) and dummy-token rejection (401) through the dev server; run tests.

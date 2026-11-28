@@ -48,5 +48,4 @@ export const LANG_CODES = Object.keys(LANGS) as LangCode[];
 export const isLangCode = (v: unknown): v is LangCode => typeof v === "string" && v in LANGS;
 
 export const ALLY_API_BASE_URL =
-  (import.meta.env["VITE_ALLY_API_BASE_URL"] as string | undefined) ||
-  "https://dlulgizhsfebyatnwfim.supabase.co/functions/v1/ally-api";
+  (import.meta.env["VITE_ALLY_API_BASE_URL"] as string | undefined) ?? "/api/public/ally";
