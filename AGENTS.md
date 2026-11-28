@@ -36,3 +36,6 @@ use the editor.
 - Languages and their demo elders live in LANGS in src/config.ts; /call picks one via ?lang= and passes overrides.agent.language: one source for all 4 languages.
 - /call uses ssr: false and wraps useConversation in ConversationProvider: the SDK is browser-only and requires the provider.
 - Demo tables (checkins, call_status) have public anon read/write by design: hackathon demo with no sign-in.
+- ALLY lives under src/ally and calls only ALLY_API_BASE_URL via fetch; its independent backend must not be duplicated in Teman.
+- /handover is client-rendered with ConversationProvider, preserves ALLY's private hash bootstrap, and passes patient search prefill without replacing an existing appointment's patient.
+- ALLY CSS is imported by /handover, scoped under .ally-root, and uses namespaced keyframes so navigation cannot restyle Teman.

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CallRouteImport } from './routes/call'
+import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as ApiPublicLogCheckinRouteImport } from './routes/api/public/log-checkin'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const CallRoute = CallRouteImport.update({
   path: '/call',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HandoverRoute = HandoverRouteImport.update({
+  id: '/handover',
+  path: '/handover',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLogCheckinRoute = ApiPublicLogCheckinRouteImport.update({
   id: '/api/public/log-checkin',
   path: '/api/public/log-checkin',
@@ -32,30 +38,34 @@ const ApiPublicLogCheckinRoute = ApiPublicLogCheckinRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/call': typeof CallRoute
+  '/handover': typeof HandoverRoute
   '/api/public/log-checkin': typeof ApiPublicLogCheckinRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/call': typeof CallRoute
+  '/handover': typeof HandoverRoute
   '/api/public/log-checkin': typeof ApiPublicLogCheckinRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/call': typeof CallRoute
+  '/handover': typeof HandoverRoute
   '/api/public/log-checkin': typeof ApiPublicLogCheckinRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/call' | '/api/public/log-checkin'
+  fullPaths: '/' | '/call' | '/handover' | '/api/public/log-checkin'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/call' | '/api/public/log-checkin'
-  id: '__root__' | '/' | '/call' | '/api/public/log-checkin'
+  to: '/' | '/call' | '/handover' | '/api/public/log-checkin'
+  id: '__root__' | '/' | '/call' | '/handover' | '/api/public/log-checkin'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CallRoute: typeof CallRoute
+  HandoverRoute: typeof HandoverRoute
   ApiPublicLogCheckinRoute: typeof ApiPublicLogCheckinRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CallRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/handover': {
+      id: '/handover'
+      path: '/handover'
+      fullPath: '/handover'
+      preLoaderRoute: typeof HandoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/log-checkin': {
       id: '/api/public/log-checkin'
       path: '/api/public/log-checkin'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CallRoute: CallRoute,
+  HandoverRoute: HandoverRoute,
   ApiPublicLogCheckinRoute: ApiPublicLogCheckinRoute,
 }
 export const routeTree = rootRouteImport
