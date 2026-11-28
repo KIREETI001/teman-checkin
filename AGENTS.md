@@ -39,3 +39,6 @@ use the editor.
 - ALLY lives under src/ally and calls only ALLY_API_BASE_URL via fetch; its independent backend must not be duplicated in Teman.
 - /handover is client-rendered with ConversationProvider, preserves ALLY's private hash bootstrap, and passes patient search prefill without replacing an existing appointment's patient.
 - ALLY CSS is imported by /handover, scoped under .ally-root, and uses namespaced keyframes so navigation cannot restyle Teman.
+- Caregiver and handover pages share TemanHeader and scoped demo styles; /call remains independent to preserve the phone-call experience.
+- Handover search defaults initialize only the appointment form; an existing ALLY appointment remains authoritative to avoid replacing confirmed plans.
+- Dashboard family status polls the existing ALLY session API every four seconds; no session or fetch failure shows no plan without creating or changing a session.

@@ -1,22 +1,22 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { ConversationProvider } from "@elevenlabs/react";
 import AllyApp from "@/ally/AllyApp";
 import "@/ally/ally.css";
+import { TemanHeader } from "@/components/TemanHeader";
+import { CheckinEvidence } from "@/components/CheckinEvidence";
+import { handoverSearch } from "@/lib/family-plan";
 
 export const Route = createFileRoute("/handover")({
   ssr: false,
-  validateSearch: (search: Record<string, unknown>): { patient?: string; reason?: string } => ({
-    ...(typeof search["patient"] === "string" ? { patient: search["patient"] } : {}),
-    ...(typeof search["reason"] === "string" ? { reason: search["reason"] } : {}),
-  }),
+  validateSearch: handoverSearch,
   head: () => ({
     meta: [
-      { title: "ALLY Handover — Teman family care" },
+      { title: "Family plan — Teman" },
       {
         name: "description",
         content: "Arrange appointment accompaniment and coordinate a family handover with ALLY.",
       },
-      { property: "og:title", content: "ALLY Handover — Teman family care" },
+      { property: "og:title", content: "Family plan — Teman" },
       {
         property: "og:description",
         content: "Arrange appointment accompaniment and coordinate a family handover with ALLY.",
@@ -24,26 +24,23 @@ export const Route = createFileRoute("/handover")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=DM+Serif+Display:ital@0;1&display=swap",
-      },
-    ],
   }),
   component: HandoverPage,
 });
 
 function HandoverPage() {
-  const { patient, reason } = Route.useSearch();
+  const search = Route.useSearch();
+  const { patient, reason } = search;
   return (
     <ConversationProvider>
-      <div className="ally-root">
-        <nav className="teman-handover-nav" aria-label="Teman navigation">
-          <Link to="/">← Back to Teman</Link>
-        </nav>
-        {reason && <div className="teman-reason">From Teman: {reason}</div>}
-        <AllyApp {...(patient ? { patient } : {})} />
+      <div className="teman-demo">
+        <TemanHeader family />
+        <div className="demo-content handover-evidence">
+          <CheckinEvidence {...(patient ? { patient } : {})} {...(reason ? { reason } : {})} />
+        </div>
+        <div className="ally-root">
+          <AllyApp {...search} />
+        </div>
       </div>
     </ConversationProvider>
   );

@@ -29,6 +29,7 @@ import { api } from "./lib/api";
 import { bootstrapSession, getSession, clearSession } from "./lib/demo-session";
 import VoicePanel from "./components/VoicePanel";
 import { ALLY_API_BASE_URL } from "@/config";
+import type { HandoverSearch } from "@/lib/family-plan";
 
 const configured = Boolean(ALLY_API_BASE_URL);
 const EMPTY: AllyState = {
@@ -67,7 +68,7 @@ function labelStatus(status: string) {
   return status.replaceAll("_", " ").replace(/^./, (char) => char.toUpperCase());
 }
 
-export default function AllyApp({ patient }: { patient?: string }) {
+export default function AllyApp({ patient, date, time, location }: HandoverSearch) {
   const defaultPatientLabel = patient || "Mum";
   const [state, setState] = useState<AllyState>(EMPTY);
   const [busy, setBusy] = useState("");
@@ -76,10 +77,13 @@ export default function AllyApp({ patient }: { patient?: string }) {
   const [sessionReady, setSessionReady] = useState(!configured);
   const [appointmentForm, setAppointmentForm] = useState({
     ...formDefault,
+    ...(date ? { date } : {}),
+    ...(time ? { time } : {}),
+    ...(location ? { location } : {}),
     patientLabel: defaultPatientLabel,
   });
   const [showManual, setShowManual] = useState(false);
-  const [manualEntry, setManualEntry] = useState(false);
+  const [manualEntry, setManualEntry] = useState(Boolean(date || time || location));
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("11:00");
   const [showSetup, setShowSetup] = useState(false);
@@ -490,6 +494,7 @@ export default function AllyApp({ patient }: { patient?: string }) {
                         className="button button-primary"
                         disabled={
                           Boolean(busy) ||
+                          !sessionReady ||
                           !appointmentForm.date ||
                           !appointmentForm.time ||
                           !appointmentForm.location

@@ -1,13 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { Copy } from "lucide-react";
+import { Copy, ChevronDown, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { LANGS, LANG_CODES } from "@/config";
 import { hasDizzinessPattern } from "@/lib/checkin";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
+import { TemanHeader } from "@/components/TemanHeader";
+import { FamilyPlanCard } from "@/components/FamilyPlanCard";
+import { DEMO_APPOINTMENT } from "@/lib/family-plan";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -127,7 +130,8 @@ function Dashboard() {
   const endpoint = `${publicOrigin}/api/public/log-checkin`;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="teman-demo min-h-screen bg-background">
+      <TemanHeader />
       {urgent && (
         <div className="bg-destructive px-10 py-5 text-destructive-foreground">
           <p className="text-3xl font-extrabold">
@@ -140,50 +144,55 @@ function Dashboard() {
               search={{
                 patient: latest.elder_name ?? elder.elder_name,
                 reason: latest.summary_en ?? "",
+                ...DEMO_APPOINTMENT,
               }}
             >
-              Arrange family escort with ALLY →
+              Arrange family escort with family →
             </Link>
           </Button>
         </div>
       )}
-      <div className="mx-auto max-w-7xl px-10 py-10">
-        <nav className="mb-6 flex gap-2" aria-label="Teman navigation">
-          <Button asChild variant="secondary">
-            <Link to="/" aria-current="page">
-              Check-ins
-            </Link>
-          </Button>
-          <Button asChild variant="ghost">
-            <Link to="/handover">Handover</Link>
-          </Button>
-        </nav>
-        <header className="mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6">
-          <div className="min-w-0">
-            <h1 className="text-5xl font-extrabold text-primary">
-              Teman <span className="text-foreground">— Caregiver view</span>
-            </h1>
-            <p className="mt-2 text-2xl text-muted-foreground">
-              Daily voice check-ins in English, 华语, Melayu & தமிழ்
-            </p>
-          </div>
+      <div className="demo-content">
+        {dizzy && (
+          <section className="dizziness-hero" aria-label="Dizziness insight">
+            <div>
+              <p className="insight-label">
+                <AlertTriangle size={20} /> Teman notices · {latest?.elder_name ?? elder.elder_name}
+              </p>
+              <h1>Dizziness reported 3 days in a row</h1>
+              <p>Consider a GP visit</p>
+            </div>
+            <Button asChild className="insight-action">
+              <Link
+                to="/handover"
+                search={{
+                  patient: latest?.elder_name ?? elder.elder_name,
+                  reason: "Dizziness reported 3 days in a row — consider a GP visit",
+                  ...DEMO_APPOINTMENT,
+                }}
+              >
+                Arrange GP visit with family →
+              </Link>
+            </Button>
+          </section>
+        )}
+        <div className="dashboard-heading">
+          <h2>Caregiver view</h2>
           <CallPill status={status} />
-        </header>
-
-        <div className="grid grid-cols-3 gap-6">
-          <section className="rounded-3xl bg-card p-7 shadow-sm">
+        </div>
+        <div className="dashboard-overview">
+          <section className="demo-card elder-profile">
             <div className="flex items-center gap-5">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-secondary text-4xl">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-secondary text-3xl">
                 👵
               </div>
               <div>
-                <h2 className="text-3xl font-extrabold">
-                  {elder.elder_name}, {elder.age}
-                </h2>
-                <p className="text-xl text-muted-foreground">Speaks {elder.label}</p>
+                <h2 className="elder-name">{elder.elder_name}</h2>
+                <span className="elder-age">{elder.age} years</span>
+                <p className="text-base text-muted-foreground">Speaks {elder.label}</p>
               </div>
             </div>
-            <p className="mt-6 rounded-2xl bg-muted px-5 py-4 text-xl">
+            <p className="mt-4 text-base text-muted-foreground">
               💊 {elder.medication[0]?.toUpperCase()}
               {elder.medication.slice(1)}, daily
             </p>
@@ -191,19 +200,19 @@ function Dashboard() {
 
           <section
             key={latest?.id}
-            className={`col-span-2 rounded-3xl bg-card p-7 shadow-sm ${flashId && flashId === latest?.id ? "animate-flash" : ""}`}
+            className={`demo-card latest-checkin ${flashId && flashId === latest?.id ? "animate-flash" : ""}`}
           >
-            <div className="flex items-baseline justify-between">
-              <h2 className="text-2xl font-bold text-muted-foreground">Latest check-in</h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-xl font-bold">Latest check-in</h2>
               {latest && (
-                <span className="text-lg text-muted-foreground">
+                <span className="text-sm text-muted-foreground">
                   {relTime(latest.created_at, now)} · {latest.language}
                 </span>
               )}
             </div>
             {latest ? (
               <>
-                <div className="mt-5 grid grid-cols-3 gap-4 text-xl">
+                <div className="checkin-stats">
                   <Stat
                     label="Medication"
                     value={
@@ -213,22 +222,50 @@ function Dashboard() {
                   <Stat label="Mood" value={`${moodEmoji(latest.mood)} ${latest.mood ?? "—"}`} />
                   <Stat label="Symptoms" value={latest.symptoms || "None"} />
                 </div>
-                <p className="mt-5 text-2xl leading-relaxed">{latest.summary_en}</p>
+                <p className="mt-4 text-xl leading-relaxed">{latest.summary_en}</p>
               </>
             ) : (
               <p className="mt-5 text-xl text-muted-foreground">No check-ins yet.</p>
             )}
           </section>
+          <FamilyPlanCard />
         </div>
 
-        <section className="mt-6 rounded-3xl bg-card p-7 shadow-sm">
-          <h2 className="text-2xl font-bold text-muted-foreground">Try a check-in call</h2>
-          <div className="mt-5 grid grid-cols-4 gap-5">
-            {LANG_CODES.map((code) => (
-              <div
-                key={code}
-                className="flex flex-col items-center rounded-2xl bg-muted p-5 text-center"
-              >
+        <section className="qr-section">
+          <div>
+            <h2>Try a check-in call</h2>
+            <p className="mt-2 text-lg text-muted-foreground">
+              Daily voice check-ins in English, 华语, Melayu & தமிழ்
+            </p>
+          </div>
+          <div className="english-qr">
+            {origin && (
+              <QRCodeSVG
+                value={`${origin}/call?lang=en`}
+                size={210}
+                fgColor="currentColor"
+                bgColor="transparent"
+                className="text-foreground"
+              />
+            )}
+            <div>
+              <h3>English</h3>
+              <p>Scan to answer as Uncle Lim</p>
+            </div>
+          </div>
+        </section>
+        <Collapsible className="other-languages">
+          <CollapsibleTrigger asChild>
+            <Button
+              variant="ghost"
+              className="h-auto w-full justify-between whitespace-normal text-left"
+            >
+              Also available in 华语 · Melayu · தமிழ் <ChevronDown size={18} />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="other-qr-grid">
+            {LANG_CODES.filter((code) => code !== "en").map((code) => (
+              <div key={code} className="language-qr">
                 {origin && (
                   <QRCodeSVG
                     value={`${origin}/call?lang=${code}`}
@@ -238,40 +275,17 @@ function Dashboard() {
                     className="text-foreground"
                   />
                 )}
-                <p className="mt-4 text-3xl font-extrabold">{LANGS[code].native}</p>
-                <p className="mt-1 text-lg text-muted-foreground">
-                  Answer as {LANGS[code].elder_name}
-                </p>
+                <h3>{LANGS[code].native}</h3>
+                <p>Answer as {LANGS[code].elder_name}</p>
               </div>
             ))}
-          </div>
-        </section>
-        <section className="mt-6 rounded-3xl bg-card p-7 shadow-sm">
-          <h2 className="text-2xl font-bold text-muted-foreground">Last 7 check-ins</h2>
-          {dizzy && (
-            <div className="mt-4 rounded-2xl bg-warning px-5 py-4 text-xl font-semibold text-warning-foreground">
-              ⚠️ Dizziness reported 3 days in a row — consider a GP visit
-              <div className="mt-3">
-                <Button asChild variant="outline" className="h-auto whitespace-normal text-base">
-                  <Link
-                    to="/handover"
-                    search={{
-                      patient: latest?.elder_name ?? elder.elder_name,
-                      reason: "Dizziness reported 3 days in a row — consider a GP visit",
-                    }}
-                  >
-                    Arrange GP visit with ALLY →
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          )}
+          </CollapsibleContent>
+        </Collapsible>
+        <section className="checkin-history">
+          <h2>Last 7 check-ins</h2>
           <ol className="mt-5 space-y-3">
             {rows.map((r) => (
-              <li
-                key={r.id}
-                className="grid grid-cols-[auto_8rem_10rem_minmax(0,1fr)] items-center gap-4 text-lg"
-              >
+              <li key={r.id} className="history-row">
                 <span className={`h-4 w-4 rounded-full ${DOT[r.urgency ?? "low"] ?? "bg-muted"}`} />
                 <span className="text-muted-foreground">
                   {new Date(r.created_at).toLocaleDateString(undefined, {
@@ -304,15 +318,15 @@ function Dashboard() {
               <code className="min-w-0 flex-1 truncate rounded-lg bg-muted px-4 py-2">
                 {endpoint}
               </code>
-              <button
+              <Button
                 onClick={() => {
                   void navigator.clipboard.writeText(endpoint);
                   toast.success("Copied");
                 }}
-                className="flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-primary-foreground"
+                className="shrink-0"
               >
                 <Copy className="h-4 w-4" /> Copy
-              </button>
+              </Button>
             </div>
           </CollapsibleContent>
         </Collapsible>
@@ -323,9 +337,9 @@ function Dashboard() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-muted px-5 py-4">
+    <div className="checkin-stat">
       <p className="text-base text-muted-foreground">{label}</p>
-      <p className="mt-1 font-bold capitalize">{value}</p>
+      <p className="mt-1 font-bold">{value}</p>
     </div>
   );
 }
@@ -333,13 +347,13 @@ function Stat({ label, value }: { label: string; value: string }) {
 function CallPill({ status }: { status: string }) {
   if (status === "live")
     return (
-      <span className="flex items-center gap-3 rounded-full bg-success px-6 py-3 text-xl font-bold text-success-foreground">
+      <span className="flex items-center gap-3 rounded-full bg-success px-4 py-2 text-base font-bold text-success-foreground">
         <span className="h-3 w-3 animate-ping rounded-full bg-success-foreground" /> On call with
         Teman
       </span>
     );
   return (
-    <span className="rounded-full bg-muted px-6 py-3 text-xl font-semibold text-muted-foreground">
+    <span className="rounded-full bg-muted px-4 py-2 text-base font-semibold text-muted-foreground">
       {status === "ended" ? "Call ended" : "Idle"}
     </span>
   );
